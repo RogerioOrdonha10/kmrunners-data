@@ -1,10 +1,12 @@
 """
 KM Runners — Robô de manutenção de Eventos
 Roda 1x por semana e:
-  • Identifica eventos com data anterior a hoje
-  • Apaga a data (campo data fica vazio)
-  • Garante que o campo 'mes' está preenchido (usa o mês da data antiga)
-  • Marca 'revisar' = true para você confirmar/reagendar na próxima edição
+  • Identifica eventos com data (DD/MM/AAAA) anterior a hoje
+  • Troca a data por "Mês / Ano" da PRÓXIMA edição (padrão definido em 20/10/2026)
+      ex.: 13/12/2026 → "Dezembro / 2027"; 05/01/2027 → "Janeiro / 2028"
+  • NÃO mexe no campo 'mes' (só preenche se estiver vazio)
+  • Datas com ano fora de 2025–2030 NÃO são alteradas: vão para o log como ALERTA
+  • DRY_RUN=1 → só lista o que mudaria, sem gravar nada
   • Gera cidades.json (fonte do dropdown dinâmico de cidades da BuscaPage)
   • Gera distancias.json (fonte do dropdown dinâmico de KM da BuscaPage)
   • Mantém intactos: nome, km, cidade, estado, zona, organizador, link
@@ -61,14 +63,27 @@ def listar_todos_registros() -> list:
 
 
 def parse_data(valor) -> date | None:
-    """Aceita formatos YYYY-MM-DD ou ISO; retorna None se inválido/vazio."""
-    if not valor:
+    """Aceita "DD/MM/AAAA" (formato real do campo data, que é single select)
+    ou "AAAA-MM-DD". Retorna None se vazio, se já estiver em "Mês / Ano"
+    ou se o formato for inválido."""
+    if not valor or not isinstance(valor, str):
         return None
-    try:
-        # Airtable Date field devolve "YYYY-MM-DD"
-        return datetime.strptime(valor[:10], "%Y-%m-%d").date()
-    except (ValueError, TypeError):
-        return None
+    texto = valor.strip()
+    for formato in ("%d/%m/%Y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(texto[:10], formato).date()
+        except ValueError:
+            continue
+    return None
+
+
+ANO_MIN, ANO_MAX = 2025, 2030
+DRY_RUN = os.environ.get("DRY_RUN", "0") == "1"
+
+
+def proxima_edicao(d: date) -> str:
+    """13/12/2026 → 'Dezembro / 2027'"""
+    return f"{NOMES_MESES[d.month]} / {d.year + 1}"
 
 
 def atualizar_registros(updates: list):
@@ -137,32 +152,45 @@ def main():
     gerar_distancias_json(todos)
 
     updates = []
+    resumo = {}     # "13/12/2026 → Dezembro / 2027" → quantidade
+    alertas = []
     for reg in todos:
         fields = reg.get("fields", {})
-        data_atual = parse_data(fields.get(COL_DATA))
+        valor = fields.get(COL_DATA)
+        data_atual = parse_data(valor)
         if not data_atual:
-            continue  # já está sem data → ignora
+            continue  # vazio, já em "Mês / Ano" ou formato não reconhecido → ignora
+        if not (ANO_MIN <= data_atual.year <= ANO_MAX):
+            alertas.append(f"{fields.get('nome', '?')} | {fields.get(COL_CIDADE, '?')} | data '{valor}' (ano suspeito, não alterado)")
+            continue
         if data_atual >= hoje:
             continue  # evento futuro → não mexer
 
-        # Evento passou: limpar data, garantir mês, marcar revisar
-        mes_existente = (fields.get(COL_MES) or "").strip()
-        mes_da_data = NOMES_MESES[data_atual.month]
-        novos_campos = {
-            COL_DATA: None,         # apaga a data
-            COL_REVISAR: True,      # vai para a view de revisão
-        }
-        # Só sobrescreve o mes se estiver vazio (preserva edições manuais)
-        if not mes_existente:
-            novos_campos[COL_MES] = mes_da_data
+        nova = proxima_edicao(data_atual)
+        novos_campos = {COL_DATA: nova}
+        # Só preenche o mes se estiver vazio (preserva edições manuais)
+        if not (fields.get(COL_MES) or "").strip():
+            novos_campos[COL_MES] = NOMES_MESES[data_atual.month]
 
         updates.append({"id": reg["id"], "fields": novos_campos})
+        chave = f"{valor.strip()} → {nova}"
+        resumo[chave] = resumo.get(chave, 0) + 1
+
+    for a in alertas:
+        print(f"[ALERTA] {a}")
 
     if not updates:
         print("Nenhum evento passado encontrado. Tabela em dia ✓")
         return
 
     print(f"Eventos a atualizar: {len(updates)}")
+    for chave, qtd in sorted(resumo.items()):
+        print(f"  {chave}: {qtd} linha(s)")
+
+    if DRY_RUN:
+        print("DRY_RUN=1 → nada foi gravado.")
+        return
+
     atualizar_registros(updates)
     print(f"Atualização concluída em {datetime.now().isoformat()}")
 

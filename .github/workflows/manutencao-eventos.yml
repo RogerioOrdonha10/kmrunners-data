@@ -1,6 +1,11 @@
 name: Manutencao Eventos KM Runners
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Só simular (1) ou gravar no Airtable (0)"
+        required: false
+        default: "1"
   schedule:
     # Toda segunda-feira às 06:00 UTC = 03:00 horário de Brasília
     - cron: "0 6 * * 1"
@@ -23,6 +28,8 @@ jobs:
           AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
           AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
           AIRTABLE_TABLE: tblqjvIf09EMJgzN7
+          # Execução manual: simula por padrão. Execução agendada (segunda): grava.
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || '0' }}
         run: python scripts/manutencao_eventos.py
       - name: Commit cidades.json e distancias.json
         run: |

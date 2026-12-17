@@ -1,0 +1,24 @@
+name: Correcoes pontuais Airtable (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Só simular (1) ou gravar no Airtable (0)"
+        required: false
+        default: "1"
+jobs:
+  corrigir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Correcoes
+        env:
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+          AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+          AIRTABLE_TABLE: tblqjvIf09EMJgzN7
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python scripts/correcoes_airtable.py

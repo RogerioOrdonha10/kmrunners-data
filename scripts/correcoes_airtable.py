@@ -127,6 +127,11 @@ def main():
     if DRY_RUN:
         print("DRY_RUN=1 → nada foi gravado.")
         return
+    # junta campos da mesma linha num único update (a API não aceita a mesma linha 2x no lote)
+    unidos = {}
+    for u in updates:
+        unidos.setdefault(u["id"], {}).update(u["fields"])
+    updates = [{"id": k, "fields": v} for k, v in unidos.items()]
     for i in range(0, len(updates), 10):
         r = requests.patch(URL, headers=H, json={"records": updates[i:i + 10], "typecast": True}, timeout=30)
         if not r.ok:

@@ -26,6 +26,8 @@ CORRECOES = [
     (198, "SP", "PR"), (199, "SP", "PR"),                       # Corrida Live Run — Maringá
     ("rec7sHPYxVytzlXeD", "PE", "RS"),                          # Maratona Intl. Porto Alegre
     (374, "FEN", "PE"), (375, "FEN", "PE"),                     # SRun Mountain — Fernando de Noronha
+    (245, "SP", "MS"),                                          # Live Run XP — Bonito (MS), conferido 16/12
+    (570, "MA", "GO"),                                          # Circuito das Estações Primavera 5 km — Goiânia
 ]
 # Regra por cidade: Uberaba fica em MG
 CORRECAO_CIDADE = [("uberaba", "SP", "MG")]

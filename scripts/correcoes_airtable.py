@@ -1,0 +1,116 @@
+"""
+KM Runners — Correções pontuais no Airtable (execução MANUAL, uma vez)
+Corrige ESTADOS errados apontados pelo robô de manutenção em 16/12/2026.
+  • Só altera a linha se o estado atual for exatamente o estado errado esperado
+    (se alguém já corrigiu à mão, a linha é ignorada).
+  • DRY_RUN=1 (padrão) → só mostra o que mudaria e imprime detalhes dos casos a conferir.
+  • DRY_RUN=0 → grava.
+"""
+import os
+import requests
+import unicodedata
+
+TOKEN = os.environ["AIRTABLE_TOKEN"]
+BASE = os.environ["AIRTABLE_BASE_ID"]
+TABLE = os.environ.get("AIRTABLE_TABLE", "tblqjvIf09EMJgzN7")
+DRY_RUN = os.environ.get("DRY_RUN", "1") != "0"
+URL = f"https://api.airtable.com/v0/{BASE}/{TABLE}"
+H = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
+
+# (identificador, estado_errado, estado_certo)
+# identificador = número do campo "id" ou o record id "rec..."
+CORRECOES = [
+    (339, "SP", "GO"), (340, "SP", "GO"), (341, "SP", "GO"),    # Track&Field Bougainville — Goiânia
+    (357, "SP", "ES"), (358, "SP", "ES"),                       # Track&Field Shopping Vitória I — Vitória
+    (221, "SP", "PR"), (222, "SP", "PR"),                       # Corrida Live Run — Pinhais
+    (198, "SP", "PR"), (199, "SP", "PR"),                       # Corrida Live Run — Maringá
+    ("rec7sHPYxVytzlXeD", "PE", "RS"),                          # Maratona Intl. Porto Alegre
+    (374, "FEN", "PE"), (375, "FEN", "PE"),                     # SRun Mountain — Fernando de Noronha
+]
+# Regra por cidade: Uberaba fica em MG
+CORRECAO_CIDADE = [("uberaba", "SP", "MG")]
+
+# Casos para CONFERIR (só imprime detalhes, não altera)
+CONFERIR_IDS = [245, 570]
+
+
+def sem_acento(t):
+    return "".join(c for c in unicodedata.normalize("NFKD", t or "") if not unicodedata.combining(c)).lower().strip()
+
+
+def listar():
+    regs, params = [], {"pageSize": 100}
+    while True:
+        r = requests.get(URL, headers=H, params=params, timeout=30)
+        r.raise_for_status()
+        d = r.json()
+        regs += d.get("records", [])
+        if not d.get("offset"):
+            return regs
+        params["offset"] = d["offset"]
+
+
+def descreve(reg):
+    f = reg["fields"]
+    return (f"rec={reg['id']} id={f.get('id')} | {f.get('nome')} | {f.get('km')} km | {f.get('data')} | "
+            f"mes={f.get('mes')} | {f.get('cidade')}/{f.get('estado')} | org={f.get('organizador')} | link={f.get('link')}")
+
+
+def main():
+    regs = listar()
+    print(f"Total de eventos: {len(regs)}")
+    por_id = {}
+    for reg in regs:
+        por_id[reg["id"]] = reg
+        if reg["fields"].get("id") is not None:
+            por_id[reg["fields"]["id"]] = reg
+
+    updates = []
+    for ident, errado, certo in CORRECOES:
+        reg = por_id.get(ident)
+        if not reg:
+            print(f"[NÃO ENCONTRADO] {ident}")
+            continue
+        atual = (reg["fields"].get("estado") or "").strip()
+        if atual != errado:
+            print(f"[IGNORADO] {ident}: estado atual '{atual}' (esperado '{errado}') — {descreve(reg)}")
+            continue
+        updates.append({"id": reg["id"], "fields": {"estado": certo}})
+        print(f"[CORRIGIR] {errado} → {certo}: {descreve(reg)}")
+
+    for cidade, errado, certo in CORRECAO_CIDADE:
+        for reg in regs:
+            f = reg["fields"]
+            if sem_acento(f.get("cidade")) == cidade and (f.get("estado") or "").strip() == errado:
+                updates.append({"id": reg["id"], "fields": {"estado": certo}})
+                print(f"[CORRIGIR] {errado} → {certo}: {descreve(reg)}")
+
+    print("\n=== CASOS PARA CONFERIR (não alterados) ===")
+    for ident in CONFERIR_IDS:
+        reg = por_id.get(ident)
+        print(descreve(reg) if reg else f"[NÃO ENCONTRADO] {ident}")
+    print("\n-- Todas as linhas em cidade 'Bonito':")
+    for reg in regs:
+        if sem_acento(reg["fields"].get("cidade")) == "bonito":
+            print("   " + descreve(reg))
+    print("\n-- 'Circuito das Estações Primavera' com estado MA ou cidade Goiânia/São Luís:")
+    for reg in regs:
+        f = reg["fields"]
+        if sem_acento(f.get("nome")).startswith("circuito das estacoes primavera") and (
+            (f.get("estado") or "") == "MA" or sem_acento(f.get("cidade")) in ("goiania", "sao luis")):
+            print("   " + descreve(reg))
+
+    print(f"\nTotal a corrigir: {len(updates)}")
+    if DRY_RUN:
+        print("DRY_RUN=1 → nada foi gravado.")
+        return
+    for i in range(0, len(updates), 10):
+        r = requests.patch(URL, headers=H, json={"records": updates[i:i + 10], "typecast": True}, timeout=30)
+        if not r.ok:
+            print(f"[ERRO] {r.status_code} {r.text[:200]}")
+        r.raise_for_status()
+    print("Gravado ✓")
+
+
+if __name__ == "__main__":
+    main()

@@ -10,7 +10,8 @@ Roda 1x por semana e:
   • QUALIDADE DE DADOS (só alerta, nunca altera):
       - linhas DUPLICADAS (mesmo nome, km, data e cidade)
       - mesma CIDADE cadastrada com ESTADOS diferentes (ex.: Juiz de Fora como SP)
-      - mesma PROVA (nome + data) com ESTADOS diferentes entre as distâncias
+      - mesma PROVA (nome + data + cidade) com ESTADOS diferentes entre as distâncias
+      - DATA fora do padrão (aceitos: "DD/MM/AAAA" ou "Mês / AAAA")
   • Escreve um resumo no "Summary" da execução do GitHub Actions
   • Gera cidades.json (fonte do dropdown dinâmico de cidades da BuscaPage)
   • Gera distancias.json (fonte do dropdown dinâmico de KM da BuscaPage)
@@ -21,6 +22,7 @@ Variáveis de ambiente (GitHub Secrets):
   AIRTABLE_TABLE     - nome da tabela de eventos (ex: Eventos)
 """
 import os
+import re
 import json
 import unicodedata
 import requests
@@ -182,17 +184,30 @@ def checar_qualidade(registros: list) -> list:
                     exemplos = "; ".join(f"id {i} {n}" for i, n in linhas[:3])
                     alertas.append(f"ESTADO SUSPEITO: cidade '{cid}' é {principal} em {len(ufs[principal])} linha(s), mas {uf} em {len(linhas)}: {exemplos}")
 
-    # 3) Mesma prova (nome + data) com estados diferentes
+    # 3) Mesma prova na MESMA cidade (nome + data + cidade) com estados diferentes
+    #    (circuitos como Live Run rodam em várias cidades na mesma data — isso é normal)
     por_prova = {}
     for reg in registros:
         f = reg.get("fields", {})
-        nome, data_, uf = _txt(f.get("nome")), _txt(f.get(COL_DATA)), _txt(f.get("estado")).upper()
-        if nome and data_ and uf:
-            por_prova.setdefault((nome.lower(), data_), {}).setdefault(uf, []).append(f.get("id", reg["id"]))
-    for (nome, data_), ufs in por_prova.items():
+        nome, data_, cid, uf = _txt(f.get("nome")), _txt(f.get(COL_DATA)), _txt(f.get(COL_CIDADE)), _txt(f.get("estado")).upper()
+        if nome and data_ and cid and uf:
+            por_prova.setdefault((nome.lower(), data_, _sem_acento(cid)), {}).setdefault(uf, []).append(f.get("id", reg["id"]))
+    for (nome, data_, cid), ufs in por_prova.items():
         if len(ufs) > 1:
             detalhe = ", ".join(f"{uf}: ids {ids[:5]}" for uf, ids in ufs.items())
-            alertas.append(f"PROVA COM ESTADOS DIFERENTES: {nome} | {data_} | {detalhe}")
+            alertas.append(f"PROVA COM ESTADOS DIFERENTES: {nome} | {data_} | {cid} | {detalhe}")
+
+    # 4) Data fora do padrão ("DD/MM/AAAA" ou "Mês / AAAA")
+    padrao_mes_ano = re.compile(r"^(" + "|".join(NOMES_MESES[1:]) + r") / \d{4}$")
+    padrao_data = re.compile(r"^\d{2}/\d{2}/\d{4}$")
+    fora = {}
+    for reg in registros:
+        f = reg.get("fields", {})
+        v = _txt(f.get(COL_DATA))
+        if v and not padrao_data.match(v) and not padrao_mes_ano.match(v):
+            fora.setdefault(v, []).append(f.get("id", reg["id"]))
+    for v, ids in sorted(fora.items()):
+        alertas.append(f"DATA FORA DO PADRÃO: '{v}' em {len(ids)} linha(s), ex.: ids {ids[:5]}")
 
     return alertas
 

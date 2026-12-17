@@ -7,6 +7,11 @@ Roda 1x por semana e:
   • NÃO mexe no campo 'mes' (só preenche se estiver vazio)
   • Datas com ano fora de 2025–2030 NÃO são alteradas: vão para o log como ALERTA
   • DRY_RUN=1 → só lista o que mudaria, sem gravar nada
+  • QUALIDADE DE DADOS (só alerta, nunca altera):
+      - linhas DUPLICADAS (mesmo nome, km, data e cidade)
+      - mesma CIDADE cadastrada com ESTADOS diferentes (ex.: Juiz de Fora como SP)
+      - mesma PROVA (nome + data) com ESTADOS diferentes entre as distâncias
+  • Escreve um resumo no "Summary" da execução do GitHub Actions
   • Gera cidades.json (fonte do dropdown dinâmico de cidades da BuscaPage)
   • Gera distancias.json (fonte do dropdown dinâmico de KM da BuscaPage)
   • Mantém intactos: nome, km, cidade, estado, zona, organizador, link
@@ -142,6 +147,65 @@ def gerar_distancias_json(registros: list):
     print(f"distancias.json gerado: {len(labels)} distâncias.")
 
 
+def _txt(v) -> str:
+    return (str(v) if v is not None else "").strip()
+
+
+def checar_qualidade(registros: list) -> list:
+    """Retorna lista de alertas de qualidade de dados. Não altera nada."""
+    alertas = []
+
+    # 1) Duplicadas: mesmo nome + km + data + cidade
+    vistos = {}
+    for reg in registros:
+        f = reg.get("fields", {})
+        chave = (_txt(f.get("nome")).lower(), _txt(f.get(COL_KM)), _txt(f.get(COL_DATA)), _txt(f.get(COL_CIDADE)).lower())
+        if not chave[0]:
+            continue
+        vistos.setdefault(chave, []).append(f.get("id", reg["id"]))
+    for chave, ids in vistos.items():
+        if len(ids) > 1:
+            alertas.append(f"DUPLICADA ({len(ids)}x): {chave[0]} | {chave[1]} km | {chave[2]} | {chave[3]} | ids {ids}")
+
+    # 2) Mesma cidade com estados diferentes -> aponta o estado minoritario
+    por_cidade = {}
+    for reg in registros:
+        f = reg.get("fields", {})
+        cid, uf = _txt(f.get(COL_CIDADE)), _txt(f.get("estado")).upper()
+        if cid and uf:
+            por_cidade.setdefault(_sem_acento(cid), {}).setdefault(uf, []).append((f.get("id", reg["id"]), _txt(f.get("nome"))))
+    for cid, ufs in por_cidade.items():
+        if len(ufs) > 1:
+            principal = max(ufs, key=lambda u: len(ufs[u]))
+            for uf, linhas in ufs.items():
+                if uf != principal:
+                    exemplos = "; ".join(f"id {i} {n}" for i, n in linhas[:3])
+                    alertas.append(f"ESTADO SUSPEITO: cidade '{cid}' é {principal} em {len(ufs[principal])} linha(s), mas {uf} em {len(linhas)}: {exemplos}")
+
+    # 3) Mesma prova (nome + data) com estados diferentes
+    por_prova = {}
+    for reg in registros:
+        f = reg.get("fields", {})
+        nome, data_, uf = _txt(f.get("nome")), _txt(f.get(COL_DATA)), _txt(f.get("estado")).upper()
+        if nome and data_ and uf:
+            por_prova.setdefault((nome.lower(), data_), {}).setdefault(uf, []).append(f.get("id", reg["id"]))
+    for (nome, data_), ufs in por_prova.items():
+        if len(ufs) > 1:
+            detalhe = ", ".join(f"{uf}: ids {ids[:5]}" for uf, ids in ufs.items())
+            alertas.append(f"PROVA COM ESTADOS DIFERENTES: {nome} | {data_} | {detalhe}")
+
+    return alertas
+
+
+def escrever_resumo_github(linhas: list):
+    """Escreve no Summary da execucao do GitHub Actions (se disponivel)."""
+    caminho = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not caminho:
+        return
+    with open(caminho, "a", encoding="utf-8") as f:
+        f.write("\n".join(linhas) + "\n")
+
+
 def main():
     hoje = date.today()
     todos = listar_todos_registros()
@@ -178,6 +242,24 @@ def main():
 
     for a in alertas:
         print(f"[ALERTA] {a}")
+
+    qualidade = checar_qualidade(todos)
+    for a in qualidade:
+        print(f"[QUALIDADE] {a}")
+
+    resumo_md = [
+        "## Manutenção de eventos KM Runners",
+        f"- Total de eventos: **{len(todos)}**",
+        f"- Datas vencidas a atualizar: **{len(updates)}**" + (" (simulação, nada gravado)" if DRY_RUN else ""),
+    ]
+    resumo_md += [f"  - {k}: {v}" for k, v in sorted(resumo.items())]
+    resumo_md.append(f"- Datas com ano suspeito (não alteradas): **{len(alertas)}**")
+    resumo_md += [f"  - {a}" for a in alertas]
+    resumo_md.append(f"- Alertas de qualidade de dados: **{len(qualidade)}**")
+    resumo_md += [f"  - {a}" for a in qualidade[:60]]
+    if len(qualidade) > 60:
+        resumo_md.append(f"  - ... e mais {len(qualidade) - 60} (ver log)")
+    escrever_resumo_github(resumo_md)
 
     if not updates:
         print("Nenhum evento passado encontrado. Tabela em dia ✓")

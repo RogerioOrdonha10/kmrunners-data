@@ -32,6 +32,15 @@ CORRECOES = [
 # Regra por cidade: Uberaba fica em MG
 CORRECAO_CIDADE = [("uberaba", "SP", "MG")]
 
+# Correções de OUTROS campos: (identificador, campo, valor_errado, valor_certo)
+# valor_errado=None → só preenche se o campo estiver vazio
+CORRECOES_CAMPOS = [
+    (357, "nome", "Track&Field Shppping Vitória I", "Track&Field Shopping Vitória I"),
+    (358, "nome", "Track&Field Shppping Vitória I", "Track&Field Shopping Vitória I"),
+    (357, "link", None, "https://www.tfsports.com.br/run-series"),
+    (358, "link", None, "https://www.tfsports.com.br/run-series"),
+]
+
 # Casos para CONFERIR (só imprime detalhes, não altera)
 CONFERIR_IDS = [245, 570]
 
@@ -86,6 +95,18 @@ def main():
             if sem_acento(f.get("cidade")) == cidade and (f.get("estado") or "").strip() == errado:
                 updates.append({"id": reg["id"], "fields": {"estado": certo}})
                 print(f"[CORRIGIR] {errado} → {certo}: {descreve(reg)}")
+
+    for ident, campo, errado, certo in CORRECOES_CAMPOS:
+        reg = por_id.get(ident)
+        if not reg:
+            print(f"[NÃO ENCONTRADO] {ident}")
+            continue
+        atual = (reg["fields"].get(campo) or "").strip()
+        if (errado is None and atual) or (errado is not None and atual != errado):
+            print(f"[IGNORADO] {ident} {campo}: valor atual '{atual}'")
+            continue
+        updates.append({"id": reg["id"], "fields": {campo: certo}})
+        print(f"[CORRIGIR] {campo}: '{atual}' → '{certo}': {descreve(reg)}")
 
     print("\n=== CASOS PARA CONFERIR (não alterados) ===")
     for ident in CONFERIR_IDS:

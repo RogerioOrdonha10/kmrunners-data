@@ -41,6 +41,20 @@ CORRECOES_CAMPOS = [
     (358, "link", None, "https://www.tfsports.com.br/run-series"),
 ]
 
+# NOVOS EVENTOS a criar (só cria se ainda não existir linha com mesmo nome + km + data)
+NOVOS = [
+    {"nome": "Corrida de Reis", "km": 10, "data": "10/01/2027", "mes": "Janeiro", "estado": "MT", "cidade": "Cuiabá",
+     "organizador": "TV Centro América", "link": "https://www.corridadereis.com.br"},
+    {"nome": "Corrida de São Sebastião", "km": 10, "data": "20/01/2027", "mes": "Janeiro", "estado": "RJ", "cidade": "Rio de Janeiro",
+     "organizador": "Spiridon Eventos", "link": "https://www.corridadesaosebastiao.com.br"},
+    {"nome": "Corrida de São Sebastião", "km": 5, "data": "20/01/2027", "mes": "Janeiro", "estado": "RJ", "cidade": "Rio de Janeiro",
+     "organizador": "Spiridon Eventos", "link": "https://www.corridadesaosebastiao.com.br"},
+    {"nome": "Troféu Cidade de São Paulo", "km": 10, "data": "25/01/2027", "mes": "Janeiro", "estado": "SP", "cidade": "São Paulo",
+     "organizador": "JJS Eventos", "link": "https://www.trofeucidadedesaopaulo.com.br"},
+    {"nome": "Troféu Cidade de São Paulo", "km": 6.1, "data": "25/01/2027", "mes": "Janeiro", "estado": "SP", "cidade": "São Paulo",
+     "organizador": "JJS Eventos", "link": "https://www.trofeucidadedesaopaulo.com.br"},
+]
+
 # Casos para CONFERIR (só imprime detalhes, não altera)
 CONFERIR_IDS = [245, 570]
 
@@ -122,6 +136,19 @@ def main():
         if sem_acento(f.get("nome")).startswith("circuito das estacoes primavera") and (
             (f.get("estado") or "") == "MA" or sem_acento(f.get("cidade")) in ("goiania", "sao luis")):
             print("   " + descreve(reg))
+
+    existentes = {(sem_acento(r["fields"].get("nome")), float(r["fields"].get("km") or 0), (r["fields"].get("data") or "").strip()) for r in regs}
+    criar = [n for n in NOVOS if (sem_acento(n["nome"]), float(n["km"]), n["data"]) not in existentes]
+    for n in NOVOS:
+        st = "CRIAR" if n in criar else "JÁ EXISTE"
+        print(f"[{st}] {n['nome']} | {n['km']} km | {n['data']} | {n['cidade']}/{n['estado']} | {n['organizador']}")
+    if criar and not DRY_RUN:
+        for i in range(0, len(criar), 10):
+            r = requests.post(URL, headers=H, json={"records": [{"fields": f} for f in criar[i:i + 10]], "typecast": True}, timeout=30)
+            if not r.ok:
+                print(f"[ERRO criar] {r.status_code} {r.text[:200]}")
+            r.raise_for_status()
+        print(f"Criados: {len(criar)} ✓")
 
     print(f"\nTotal a corrigir: {len(updates)}")
     if DRY_RUN:

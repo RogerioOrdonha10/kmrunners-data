@@ -53,6 +53,12 @@ NOVOS = [
      "organizador": "JJS Eventos", "link": "https://www.trofeucidadedesaopaulo.com.br"},
     {"nome": "Troféu Cidade de São Paulo", "km": 6.1, "data": "25/01/2027", "mes": "Janeiro", "estado": "SP", "cidade": "São Paulo",
      "organizador": "JJS Eventos", "link": "https://www.trofeucidadedesaopaulo.com.br"},
+    {"nome": "Circuito do Sol", "km": 15, "data": "24/01/2027", "mes": "Janeiro", "estado": "SP", "cidade": "São Paulo",
+     "organizador": "TTK", "link": "https://circuitodosol.com.br/sao-paulo"},
+    {"nome": "Circuito do Sol", "km": 10, "data": "24/01/2027", "mes": "Janeiro", "estado": "SP", "cidade": "São Paulo",
+     "organizador": "TTK", "link": "https://circuitodosol.com.br/sao-paulo"},
+    {"nome": "Circuito do Sol", "km": 5, "data": "24/01/2027", "mes": "Janeiro", "estado": "SP", "cidade": "São Paulo",
+     "organizador": "TTK", "link": "https://circuitodosol.com.br/sao-paulo"},
 ]
 
 # Casos para CONFERIR (só imprime detalhes, não altera)

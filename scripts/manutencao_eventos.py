@@ -6,6 +6,7 @@ Roda 1x por semana e:
       ex.: 13/12/2026 → "Dezembro / 2027"; 05/01/2027 → "Janeiro / 2028"
   • Campo 'mes': preenche se vazio e PADRONIZA variações (ex.: "abril"/"Abril " → "Abril")
   • Datas com ano fora de 2025–2030 NÃO são alteradas: vão para o log como ALERTA
+  • Padroniza datas "Mês/Ano" escritas fora do padrão (ex.: "Julho/2027" → "Julho / 2027")
   • DRY_RUN=1 → só lista o que mudaria, sem gravar nada
   • QUALIDADE DE DADOS (só alerta, nunca altera):
       - linhas DUPLICADAS (mesmo nome, km, data e cidade)
@@ -244,6 +245,26 @@ def corrigir_mes(registros: list) -> dict:
     return fixes
 
 
+def corrigir_formato_data(registros: list) -> dict:
+    """Padroniza datas no formato mês/ano: 'Julho/2027', 'Abril /2027', 'julho / 2027' -> 'Julho / 2027'.
+    Não mexe em 'DD/MM/AAAA' nem em valores sem mês (ex.: '2027')."""
+    padrao = re.compile(r"^\s*([^\d/]+?)\s*/\s*(\d{4})\s*$")
+    fixes = {}
+    for reg in registros:
+        atual = reg.get("fields", {}).get(COL_DATA)
+        if not isinstance(atual, str):
+            continue
+        m = padrao.match(atual)
+        if not m:
+            continue
+        canon = MESES_CANON.get(_chave_mes(m.group(1)))
+        if canon:
+            novo = f"{canon} / {m.group(2)}"
+            if novo != atual:
+                fixes[reg["id"]] = novo
+    return fixes
+
+
 def main():
     hoje = date.today()
     todos = listar_todos_registros()
@@ -295,6 +316,21 @@ def main():
     for k, v in sorted(resumo_mes.items()):
         print(f"[MES] {k}: {v} linha(s)")
 
+    # Padroniza o formato das datas "Mês / Ano"
+    fixes_data = corrigir_formato_data(todos)
+    resumo_fmt = {}
+    for rid, novo in fixes_data.items():
+        antigo = next(r.get("fields", {}).get(COL_DATA) for r in todos if r["id"] == rid)
+        resumo_fmt[f"'{antigo}' → '{novo}'"] = resumo_fmt.get(f"'{antigo}' → '{novo}'", 0) + 1
+        if rid in por_id:
+            por_id[rid]["fields"][COL_DATA] = novo
+        else:
+            u = {"id": rid, "fields": {COL_DATA: novo}}
+            updates.append(u)
+            por_id[rid] = u
+    for k, v in sorted(resumo_fmt.items()):
+        print(f"[DATA] {k}: {v} linha(s)")
+
     for a in alertas:
         print(f"[ALERTA] {a}")
 
@@ -310,6 +346,8 @@ def main():
     resumo_md += [f"  - {k}: {v}" for k, v in sorted(resumo.items())]
     resumo_md.append(f"- Campo mes padronizado: **{len(fixes_mes)}** linha(s)")
     resumo_md += [f"  - {k}: {v}" for k, v in sorted(resumo_mes.items())]
+    resumo_md.append(f"- Formato de data padronizado: **{len(fixes_data)}** linha(s)")
+    resumo_md += [f"  - {k}: {v}" for k, v in sorted(resumo_fmt.items())]
     resumo_md.append(f"- Datas com ano suspeito (não alteradas): **{len(alertas)}**")
     resumo_md += [f"  - {a}" for a in alertas]
     resumo_md.append(f"- Alertas de qualidade de dados: **{len(qualidade)}**")

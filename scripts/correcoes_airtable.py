@@ -119,6 +119,14 @@ NOVOS = [
      "organizador": "SBS Sports", "link": "https://www.ticketsports.com.br/e/MARATONA-INTERNACIONAL-CARAGUATATUBA-89329"},
     {"nome": "Maratona Internacional de Caraguatatuba", "km": 10, "data": "05/09/2027", "mes": "Setembro", "estado": "SP", "cidade": "Caraguatatuba",
      "organizador": "SBS Sports", "link": "https://www.ticketsports.com.br/e/MARATONA-INTERNACIONAL-CARAGUATATUBA-89329"},
+    {"nome": "Meia Maratona Sorvetes Jundiá", "km": 21, "data": "31/01/2027", "mes": "Janeiro", "estado": "SP", "cidade": "Jundiaí",
+     "organizador": "SBS Sports", "link": "https://gominhasinscricoes.com.br/evento/meia-maratona-sorvetes-jundia-2027"},
+    {"nome": "Meia Maratona Sorvetes Jundiá", "km": 10, "data": "31/01/2027", "mes": "Janeiro", "estado": "SP", "cidade": "Jundiaí",
+     "organizador": "SBS Sports", "link": "https://gominhasinscricoes.com.br/evento/meia-maratona-sorvetes-jundia-2027"},
+    {"nome": "Meia Maratona Sorvetes Jundiá", "km": 5, "data": "31/01/2027", "mes": "Janeiro", "estado": "SP", "cidade": "Jundiaí",
+     "organizador": "SBS Sports", "link": "https://gominhasinscricoes.com.br/evento/meia-maratona-sorvetes-jundia-2027"},
+    {"nome": "Maratona Novembro Azul", "km": 30, "data": "Novembro / 2027", "mes": "Novembro", "estado": "SP", "cidade": "Sorocaba",
+     "organizador": "PROEESP", "link": "https://www.maratonas-majors.com.br/sorocaba"},
 ]
 
 # CÓPIAS EXATAS a excluir: (rec_apagar, rec_manter). Só apaga se as duas existirem

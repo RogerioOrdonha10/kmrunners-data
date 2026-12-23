@@ -130,6 +130,21 @@ def main():
         updates.append({"id": reg["id"], "fields": {campo: certo}})
         print(f"[CORRIGIR] {campo}: '{atual}' → '{certo}': {descreve(reg)}")
 
+    print("\n=== DUPLICADAS (nome + km + data + cidade) — só relatório ===")
+    grupos = {}
+    for reg in regs:
+        f = reg["fields"]
+        chave = (sem_acento(f.get("nome")), str(f.get("km")), (f.get("data") or "").strip(), sem_acento(f.get("cidade")))
+        if chave[0]:
+            grupos.setdefault(chave, []).append(reg)
+    for chave, lst in sorted(grupos.items()):
+        if len(lst) > 1:
+            print(f"\n## {chave[0]} | {chave[1]} km | {chave[2]} | {chave[3]}")
+            for reg in sorted(lst, key=lambda r: r.get("createdTime", "")):
+                f = reg["fields"]
+                extras = {k: v for k, v in f.items() if k not in ("nome", "km", "data", "mes", "cidade", "estado", "organizador", "link", "id")}
+                print(f"   criado={reg.get('createdTime', '')[:10]} {descreve(reg)} | outros={extras}")
+
     print("\n=== CASOS PARA CONFERIR (não alterados) ===")
     for ident in CONFERIR_IDS:
         reg = por_id.get(ident)

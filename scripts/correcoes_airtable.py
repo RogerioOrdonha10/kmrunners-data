@@ -59,6 +59,8 @@ NOVOS = [
      "organizador": "TTK", "link": "https://circuitodosol.com.br/sao-paulo"},
     {"nome": "Circuito do Sol", "km": 5, "data": "24/01/2027", "mes": "Janeiro", "estado": "SP", "cidade": "São Paulo",
      "organizador": "TTK", "link": "https://circuitodosol.com.br/sao-paulo"},
+    {"nome": "Meia Maratona de Jales", "km": 21, "data": "18/04/2027", "mes": "Abril", "estado": "SP", "cidade": "Jales",
+     "organizador": "TNV Team Sports", "link": "https://www.tnvteam.com.br/evento/meia-maratona-de-jales"},
 ]
 
 # Casos para CONFERIR (só imprime detalhes, não altera)

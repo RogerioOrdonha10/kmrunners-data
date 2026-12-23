@@ -56,6 +56,12 @@ CORRECOES_CAMPOS = [
     (114, "data", "Novembro / 2027", "Maio / 2027"),
     (123, "link", "https://www.circuitobluerun.com.br/santos/unica", "https://www.circuitobluerun.com.br/ribeirao-preto/unica"),  # Ribeirão Preto apontava p/ Santos
     (124, "link", "https://www.circuitobluerun.com.br/santos/única", "https://www.circuitobluerun.com.br/ribeirao-preto/unica"),
+    (406, "data", "2027", "Maio / 2027"),  # Maratona Oficial de BH: 13 a 16/05/2027
+    (407, "data", "2027", "Maio / 2027"),
+    (406, "mes", None, "Maio"),
+    (407, "mes", None, "Maio"),
+    (406, "link", None, "https://maratonaoficialdebh.com.br/"),
+    (407, "link", None, "https://maratonaoficialdebh.com.br/"),
 ]
 
 # NOVOS EVENTOS a criar (só cria se ainda não existir linha com mesmo nome + km + data)
@@ -112,7 +118,7 @@ APAGAR_CONFERIDO = [
 ]
 
 # Casos para CONFERIR (só imprime detalhes, não altera)
-CONFERIR_IDS = [245, 570]
+CONFERIR_IDS = [406, 407]
 
 
 def sem_acento(t):

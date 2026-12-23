@@ -78,6 +78,8 @@ DELETAR = [
 # Linhas a excluir após conferência manual: (rec, nome esperado, local esperado)
 APAGAR_CONFERIDO = [
     ("recqzjsYdavCFHRYC", "Corrida da Enfermagem", "Lago Perucaba"),  # id 165: local errado; a prova é no Obelisco (id 4)
+    ("recbEdPYzi0RBTu1f", "Corrida dos Bancários", ""),  # Aracaju 10 km, recadastro (AutoID 1019); fica o 848
+    ("rec7pRy15ufiulGtl", "Corrida dos Bancários", ""),  # Aracaju 5 km, recadastro (AutoID 1020); fica o 849
 ]
 
 # Casos para CONFERIR (só imprime detalhes, não altera)

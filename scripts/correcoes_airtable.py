@@ -62,6 +62,8 @@ CORRECOES_CAMPOS = [
     (407, "mes", None, "Maio"),
     (406, "link", None, "https://maratonaoficialdebh.com.br/"),
     (407, "link", None, "https://maratonaoficialdebh.com.br/"),
+    (406, "nome", "Maratona Internacional", "Maratona Oficial de Belo Horizonte"),
+    (407, "nome", "Maratona Internacional", "Maratona Oficial de Belo Horizonte"),
 ]
 
 # NOVOS EVENTOS a criar (só cria se ainda não existir linha com mesmo nome + km + data)
@@ -92,6 +94,8 @@ NOVOS = [
      "organizador": "Blue run", "link": "https://www.circuitobluerun.com.br/sao-paulo-night-edition/unica"},
     {"nome": "Blue Run Night Edition", "km": 5, "data": "Setembro / 2027", "mes": "Setembro", "estado": "SP", "cidade": "São Paulo",
      "organizador": "Blue run", "link": "https://www.circuitobluerun.com.br/sao-paulo-night-edition/unica"},
+    {"nome": "Maratona Oficial de Belo Horizonte", "km": 21, "data": "Maio / 2027", "mes": "Maio", "estado": "MG", "cidade": "Belo Horizonte",
+     "organizador": "Panrotas", "link": "https://www.ticketsports.com.br/e/mobh27"},
 ]
 
 # CÓPIAS EXATAS a excluir: (rec_apagar, rec_manter). Só apaga se as duas existirem

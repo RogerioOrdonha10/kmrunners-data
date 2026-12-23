@@ -39,6 +39,7 @@ CORRECOES_CAMPOS = [
     (358, "nome", "Track&Field Shppping Vitória I", "Track&Field Shopping Vitória I"),
     (357, "link", None, "https://www.tfsports.com.br/run-series"),
     (358, "link", None, "https://www.tfsports.com.br/run-series"),
+    (4, "link", None, "https://portal.coren-sp.gov.br/corrida"),  # Corrida da Enfermagem SP (fica o id 4, Obelisco)
 ]
 
 # NOVOS EVENTOS a criar (só cria se ainda não existir linha com mesmo nome + km + data)
@@ -72,6 +73,11 @@ DELETAR = [
     ("recdEXXvVamWdqlso", "recMfTsl5qWgWhWsz"),  # Hoka Speed Run Manaus 10 km
     ("recJg2YNsyj6iFAOu", "recpcYG1tG3uaZc2f"),  # Corrida Outlet Premium Itupeva 10 km
     ("reck7qfcunPlTFe54", "recDznRUmz35k15jk"),  # Blue Run Porto Saúde SP 10 km
+]
+
+# Linhas a excluir após conferência manual: (rec, nome esperado, local esperado)
+APAGAR_CONFERIDO = [
+    ("recqzjsYdavCFHRYC", "Corrida da Enfermagem", "Lago Perucaba"),  # id 165: local errado; a prova é no Obelisco (id 4)
 ]
 
 # Casos para CONFERIR (só imprime detalhes, não altera)
@@ -200,6 +206,17 @@ def main():
             continue
         apagar.append(rec_del)
         print(f"[APAGAR] {descreve(a)}  (fica {rec_keep})")
+    for rec, nome, local in APAGAR_CONFERIDO:
+        reg = por_id.get(rec)
+        if not reg:
+            print(f"[JÁ NÃO EXISTE] {rec}")
+            continue
+        f = reg["fields"]
+        if (f.get("nome") or "").strip() == nome and (f.get("local") or "").strip() == local:
+            apagar.append(rec)
+            print(f"[APAGAR - conferida] {descreve(reg)} | local={f.get('local')}")
+        else:
+            print(f"[MANTIDA - dados mudaram] {descreve(reg)} | local={f.get('local')}")
     if apagar and not DRY_RUN:
         for i in range(0, len(apagar), 10):
             r = requests.delete(URL, headers=H, params=[("records[]", x) for x in apagar[i:i + 10]], timeout=30)

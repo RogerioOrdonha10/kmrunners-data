@@ -80,6 +80,9 @@ APAGAR_CONFERIDO = [
     ("recqzjsYdavCFHRYC", "Corrida da Enfermagem", "Lago Perucaba"),  # id 165: local errado; a prova é no Obelisco (id 4)
     ("recbEdPYzi0RBTu1f", "Corrida dos Bancários", ""),  # Aracaju 10 km, recadastro (AutoID 1019); fica o 848
     ("rec7pRy15ufiulGtl", "Corrida dos Bancários", ""),  # Aracaju 5 km, recadastro (AutoID 1020); fica o 849
+    ("reccBGPrHnu2dmPsW", "Corrida Live Run", "Obelisco"),  # id 55 Live Run SP 10 km Set (fica o 230, org Live Run, mesmo link)
+    ("recgQ7zJvlqRvr6em", "Corrida Live Run", "Shopping Analia Franco"),  # id 42 Live Run SP 5 km Ago (fica o 218)
+    ("recHmobU9l4Wo2x2u", "Corrida Live Run", "Obelisco"),  # id 25 Live Run SP 5 km Jul, sem link (fica o 204)
 ]
 
 # Casos para CONFERIR (só imprime detalhes, não altera)

@@ -248,11 +248,10 @@ def main():
             print("   " + descreve(reg) + f" | local={reg['fields'].get('local')}")
 
     print("\n=== BUSCA (só relatório) ===")
-    termos = ["praia grande", "caragua", "caraguatatuba"]
+    cidades_busca = ["sorocaba", "campinas", "jundiai"]
     for reg in regs:
         f = reg["fields"]
-        alvo = sem_acento(f.get("nome")) + " | " + sem_acento(f.get("cidade"))
-        if any(t in alvo for t in termos):
+        if sem_acento(f.get("cidade")) in cidades_busca and ("maratona" in sem_acento(f.get("nome")) or "jundia" in sem_acento(f.get("nome"))):
             print("   [BUSCA] " + descreve(reg))
 
     print("\n=== CASOS PARA CONFERIR (não alterados) ===")

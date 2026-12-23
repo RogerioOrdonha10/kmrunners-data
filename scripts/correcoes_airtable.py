@@ -208,6 +208,14 @@ def main():
         if "blue run" in sem_acento(reg["fields"].get("nome")):
             print("   " + descreve(reg) + f" | local={reg['fields'].get('local')}")
 
+    print("\n=== BUSCA (só relatório) ===")
+    termos = ["praia grande", "caragua", "caraguatatuba"]
+    for reg in regs:
+        f = reg["fields"]
+        alvo = sem_acento(f.get("nome")) + " | " + sem_acento(f.get("cidade"))
+        if any(t in alvo for t in termos):
+            print("   [BUSCA] " + descreve(reg))
+
     print("\n=== CASOS PARA CONFERIR (não alterados) ===")
     for ident in CONFERIR_IDS:
         reg = por_id.get(ident)

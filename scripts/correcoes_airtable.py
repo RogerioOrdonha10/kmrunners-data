@@ -64,6 +64,11 @@ CORRECOES_CAMPOS = [
     (407, "link", None, "https://maratonaoficialdebh.com.br/"),
     (406, "nome", "Maratona Internacional", "Maratona Oficial de Belo Horizonte"),
     (407, "nome", "Maratona Internacional", "Maratona Oficial de Belo Horizonte"),
+    ("rec6zCNAnqWkyVYDU", "nome", "Meira Maratona Tribuna", "Meia Maratona Tribuna"),  # erro de digitação
+    ("recHybi5LjGFqOqm9", "nome", "Meira Maratona Tribuna", "Meia Maratona Tribuna"),
+    ("recI81IIgzrcR7LJ8", "nome", "Meira Maratona Tribuna", "Meia Maratona Tribuna"),
+    (406, "data", "Maio / 2027", "16/05/2027"),  # MOBH 42 km
+    (407, "data", "Maio / 2027", "14/05/2027"),  # MOBH Corrida Noturna 5 km
 ]
 
 # NOVOS EVENTOS a criar (só cria se ainda não existir linha com mesmo nome + km + data)
@@ -94,8 +99,6 @@ NOVOS = [
      "organizador": "Blue run", "link": "https://www.circuitobluerun.com.br/sao-paulo-night-edition/unica"},
     {"nome": "Blue Run Night Edition", "km": 5, "data": "Setembro / 2027", "mes": "Setembro", "estado": "SP", "cidade": "São Paulo",
      "organizador": "Blue run", "link": "https://www.circuitobluerun.com.br/sao-paulo-night-edition/unica"},
-    {"nome": "Maratona Oficial de Belo Horizonte", "km": 21, "data": "Maio / 2027", "mes": "Maio", "estado": "MG", "cidade": "Belo Horizonte",
-     "organizador": "Panrotas", "link": "https://www.ticketsports.com.br/e/mobh27"},
     {"nome": "Maratona Internacional de Praia Grande", "km": 21, "data": "19/06/2027", "mes": "Junho", "estado": "SP", "cidade": "Praia Grande",
      "organizador": "SBS Sports", "link": "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande"},
     {"nome": "Maratona Internacional de Praia Grande", "km": 5, "data": "19/06/2027", "mes": "Junho", "estado": "SP", "cidade": "Praia Grande",
@@ -127,6 +130,11 @@ DELETAR = [
     ("recdEXXvVamWdqlso", "recMfTsl5qWgWhWsz"),  # Hoka Speed Run Manaus 10 km
     ("recJg2YNsyj6iFAOu", "recpcYG1tG3uaZc2f"),  # Corrida Outlet Premium Itupeva 10 km
     ("reck7qfcunPlTFe54", "recDznRUmz35k15jk"),  # Blue Run Porto Saúde SP 10 km
+]
+
+# Correções por prova (para linhas sem id): (nome, km, campo, valor_errado, valor_certo)
+CORRECAO_POR_PROVA = [
+    ("Maratona Oficial de Belo Horizonte", 21, "data", "Maio / 2027", "16/05/2027"),  # MOBH meia 21 km
 ]
 
 # Linhas a excluir após conferência manual: (rec, nome esperado, local esperado)
@@ -207,6 +215,17 @@ def main():
             continue
         updates.append({"id": reg["id"], "fields": {campo: certo}})
         print(f"[CORRIGIR] {campo}: '{atual}' → '{certo}': {descreve(reg)}")
+
+    for nome, km, campo, errado, certo in CORRECAO_POR_PROVA:
+        for reg in regs:
+            f = reg["fields"]
+            try:
+                km_ok = float(f.get("km") or 0) == float(km)
+            except (TypeError, ValueError):
+                km_ok = False
+            if (f.get("nome") or "").strip() == nome and km_ok and (f.get(campo) or "").strip() == errado:
+                updates.append({"id": reg["id"], "fields": {campo: certo}})
+                print(f"[CORRIGIR] {campo}: '{errado}' → '{certo}': {descreve(reg)}")
 
     print("\n=== DUPLICADAS (nome + km + data + cidade) — só relatório ===")
     grupos = {}

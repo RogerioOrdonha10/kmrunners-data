@@ -63,6 +63,17 @@ NOVOS = [
      "organizador": "TNV Team Sports", "link": "https://www.tnvteam.com.br/evento/meia-maratona-de-jales"},
 ]
 
+# CÓPIAS EXATAS a excluir: (rec_apagar, rec_manter). Só apaga se as duas existirem
+# e tiverem nome, km, data, cidade, organizador e link idênticos.
+DELETAR = [
+    ("rech1sQRWtdNMiAHc", "recEdUe0L5B79JtSd"),  # Meia Maratona Recife 21 km
+    ("recVIYmkCckpeklFA", "recrU4l9kSlsnJLRD"),  # Meia Maratona Recife 10 km
+    ("recrtziYgWWy1ILt3", "recZoNsl0ntE8KhDe"),  # Meia Maratona Recife 5 km
+    ("recdEXXvVamWdqlso", "recMfTsl5qWgWhWsz"),  # Hoka Speed Run Manaus 10 km
+    ("recJg2YNsyj6iFAOu", "recpcYG1tG3uaZc2f"),  # Corrida Outlet Premium Itupeva 10 km
+    ("reck7qfcunPlTFe54", "recDznRUmz35k15jk"),  # Blue Run Porto Saúde SP 10 km
+]
+
 # Casos para CONFERIR (só imprime detalhes, não altera)
 CONFERIR_IDS = [245, 570]
 
@@ -172,6 +183,30 @@ def main():
                 print(f"[ERRO criar] {r.status_code} {r.text[:200]}")
             r.raise_for_status()
         print(f"Criados: {len(criar)} ✓")
+
+    print("\n=== EXCLUSÃO DE CÓPIAS EXATAS ===")
+    apagar = []
+    campos = ("nome", "km", "data", "cidade", "estado", "organizador", "link")
+    for rec_del, rec_keep in DELETAR:
+        a, b = por_id.get(rec_del), por_id.get(rec_keep)
+        if not a:
+            print(f"[JÁ NÃO EXISTE] {rec_del}")
+            continue
+        if not b:
+            print(f"[MANTIDA - par não encontrado] {descreve(a)}")
+            continue
+        if any(a["fields"].get(c) != b["fields"].get(c) for c in campos):
+            print(f"[MANTIDA - não é cópia exata] {descreve(a)}")
+            continue
+        apagar.append(rec_del)
+        print(f"[APAGAR] {descreve(a)}  (fica {rec_keep})")
+    if apagar and not DRY_RUN:
+        for i in range(0, len(apagar), 10):
+            r = requests.delete(URL, headers=H, params=[("records[]", x) for x in apagar[i:i + 10]], timeout=30)
+            if not r.ok:
+                print(f"[ERRO apagar] {r.status_code} {r.text[:200]}")
+            r.raise_for_status()
+        print(f"Apagadas: {len(apagar)} ✓")
 
     print(f"\nTotal a corrigir: {len(updates)}")
     if DRY_RUN:

@@ -40,6 +40,11 @@ CORRECOES_CAMPOS = [
     (357, "link", None, "https://www.tfsports.com.br/run-series"),
     (358, "link", None, "https://www.tfsports.com.br/run-series"),
     (4, "link", None, "https://portal.coren-sp.gov.br/corrida"),  # Corrida da Enfermagem SP (fica o id 4, Obelisco)
+    (429, "nome", "Blue Run Porto Saúde", "Blue Run Ipiranga"),  # etapa Ipiranga (julho) do circuito Blue Run
+    (429, "link", "https://www.o2corre.com.br/calendario/blue-run-ipiranga-2026/", "https://www.circuitobluerun.com.br/"),
+    (429, "local", None, "Parque da Independência"),
+    (429, "bairro", None, "Ipiranga"),
+    (429, "zona", None, "Sul"),
 ]
 
 # NOVOS EVENTOS a criar (só cria se ainda não existir linha com mesmo nome + km + data)
@@ -83,6 +88,8 @@ APAGAR_CONFERIDO = [
     ("reccBGPrHnu2dmPsW", "Corrida Live Run", "Obelisco"),  # id 55 Live Run SP 10 km Set (fica o 230, org Live Run, mesmo link)
     ("recgQ7zJvlqRvr6em", "Corrida Live Run", "Shopping Analia Franco"),  # id 42 Live Run SP 5 km Ago (fica o 218)
     ("recHmobU9l4Wo2x2u", "Corrida Live Run", "Obelisco"),  # id 25 Live Run SP 5 km Jul, sem link (fica o 204)
+    ("recS8wHoLKQk7jXft", "Blue Run", "Parque da Independência"),  # id 29 Blue Run 10 km jul SP = etapa Ipiranga (fica o 429)
+    ("recCEuezsmiaxhfHa", "Blue Run", ""),  # id 681 Blue Run 10 km jul SP = etapa Ipiranga (fica o 429)
 ]
 
 # Casos para CONFERIR (só imprime detalhes, não altera)
@@ -166,6 +173,11 @@ def main():
                 f = reg["fields"]
                 extras = {k: v for k, v in f.items() if k not in ("nome", "km", "data", "mes", "cidade", "estado", "organizador", "link", "id")}
                 print(f"   criado={reg.get('createdTime', '')[:10]} {descreve(reg)} | outros={extras}")
+
+    print("\n-- Todas as linhas Blue Run:")
+    for reg in regs:
+        if "blue run" in sem_acento(reg["fields"].get("nome")):
+            print("   " + descreve(reg) + f" | local={reg['fields'].get('local')}")
 
     print("\n=== CASOS PARA CONFERIR (não alterados) ===")
     for ident in CONFERIR_IDS:

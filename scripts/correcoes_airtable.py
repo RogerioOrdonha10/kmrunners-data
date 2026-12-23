@@ -45,6 +45,17 @@ CORRECOES_CAMPOS = [
     (429, "local", None, "Parque da Independência"),
     (429, "bairro", None, "Ipiranga"),
     (429, "zona", None, "Sul"),
+    (429, "link", "https://www.circuitobluerun.com.br/", "https://www.circuitobluerun.com.br/ipiranga-sao-paulo/unica"),
+    (680, "nome", "Blue Run", "Blue Run Ipiranga"),  # 5 km jul SP = etapa Ipiranga
+    (680, "organizador", "ACJAM", "Running Land"),
+    (680, "link", "https://www.runningland.com.br/?_gl=1*1i6zd02*_gcl_au*MTQ3NTA5OTcwOS4xNzgzNzMyMDI2*_ga*MTAwNjg0MDg4NS4xNzgzNzMyMDI2*_ga_Z69DB296HT*czE3ODM3MzIwMjYkbzEkZzEkdDE3ODM3MzIwNTEkajM1JGwwJGgw", "https://www.circuitobluerun.com.br/ipiranga-sao-paulo/unica"),
+    (680, "local", None, "Parque da Independência"),
+    (680, "bairro", None, "Ipiranga"),
+    (680, "zona", None, "Sul"),
+    (113, "data", "Novembro / 2027", "Maio / 2027"),  # Blue Run Brasília é em maio
+    (114, "data", "Novembro / 2027", "Maio / 2027"),
+    (123, "link", "https://www.circuitobluerun.com.br/santos/unica", "https://www.circuitobluerun.com.br/ribeirao-preto/unica"),  # Ribeirão Preto apontava p/ Santos
+    (124, "link", "https://www.circuitobluerun.com.br/santos/única", "https://www.circuitobluerun.com.br/ribeirao-preto/unica"),
 ]
 
 # NOVOS EVENTOS a criar (só cria se ainda não existir linha com mesmo nome + km + data)
@@ -67,6 +78,14 @@ NOVOS = [
      "organizador": "TTK", "link": "https://circuitodosol.com.br/sao-paulo"},
     {"nome": "Meia Maratona de Jales", "km": 21, "data": "18/04/2027", "mes": "Abril", "estado": "SP", "cidade": "Jales",
      "organizador": "TNV Team Sports", "link": "https://www.tnvteam.com.br/evento/meia-maratona-de-jales"},
+    {"nome": "Blue Run", "km": 10, "data": "Dezembro / 2027", "mes": "Dezembro", "estado": "CE", "cidade": "Fortaleza",
+     "organizador": "Blue run", "link": "https://www.circuitobluerun.com.br/fortaleza/unica"},
+    {"nome": "Blue Run", "km": 5, "data": "Dezembro / 2027", "mes": "Dezembro", "estado": "CE", "cidade": "Fortaleza",
+     "organizador": "Blue run", "link": "https://www.circuitobluerun.com.br/fortaleza/unica"},
+    {"nome": "Blue Run Night Edition", "km": 10, "data": "Setembro / 2027", "mes": "Setembro", "estado": "SP", "cidade": "São Paulo",
+     "organizador": "Blue run", "link": "https://www.circuitobluerun.com.br/sao-paulo-night-edition/unica"},
+    {"nome": "Blue Run Night Edition", "km": 5, "data": "Setembro / 2027", "mes": "Setembro", "estado": "SP", "cidade": "São Paulo",
+     "organizador": "Blue run", "link": "https://www.circuitobluerun.com.br/sao-paulo-night-edition/unica"},
 ]
 
 # CÓPIAS EXATAS a excluir: (rec_apagar, rec_manter). Só apaga se as duas existirem

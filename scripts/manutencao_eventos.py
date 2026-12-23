@@ -4,7 +4,7 @@ Roda 1x por semana e:
   • Identifica eventos com data (DD/MM/AAAA) anterior a hoje
   • Troca a data por "Mês / Ano" da PRÓXIMA edição (padrão definido em 20/10/2026)
       ex.: 13/12/2026 → "Dezembro / 2027"; 05/01/2027 → "Janeiro / 2028"
-  • NÃO mexe no campo 'mes' (só preenche se estiver vazio)
+  • Campo 'mes': preenche se vazio e PADRONIZA variações (ex.: "abril"/"Abril " → "Abril")
   • Datas com ano fora de 2025–2030 NÃO são alteradas: vão para o log como ALERTA
   • DRY_RUN=1 → só lista o que mudaria, sem gravar nada
   • QUALIDADE DE DADOS (só alerta, nunca altera):
@@ -221,6 +221,29 @@ def escrever_resumo_github(linhas: list):
         f.write("\n".join(linhas) + "\n")
 
 
+def _chave_mes(v) -> str:
+    """'abril', 'Abril ', 'ABRIL', 'Março'/'Marco' -> 'abril'/'marco' (para comparar)."""
+    t = unicodedata.normalize("NFKC", str(v or "")).replace("\u00a0", " ")
+    return _sem_acento(re.sub(r"\s+", "", t))
+
+
+MESES_CANON = {_chave_mes(m): m for m in NOMES_MESES[1:]}
+
+
+def corrigir_mes(registros: list) -> dict:
+    """Padroniza o campo 'mes' (ex.: 'abril' ou 'Abril ' -> 'Abril').
+    Retorna {record_id: mes_correto} só das linhas que precisam mudar."""
+    fixes = {}
+    for reg in registros:
+        atual = reg.get("fields", {}).get(COL_MES)
+        if not atual:
+            continue
+        canon = MESES_CANON.get(_chave_mes(atual))
+        if canon and atual != canon:
+            fixes[reg["id"]] = canon
+    return fixes
+
+
 def main():
     hoje = date.today()
     todos = listar_todos_registros()
@@ -255,6 +278,23 @@ def main():
         chave = f"{valor.strip()} → {nova}"
         resumo[chave] = resumo.get(chave, 0) + 1
 
+    n_datas = len(updates)
+    # Padroniza o campo 'mes' (variações de maiúscula/espaço viram o nome oficial)
+    fixes_mes = corrigir_mes(todos)
+    resumo_mes = {}
+    por_id = {u["id"]: u for u in updates}
+    for rid, canon in fixes_mes.items():
+        antigo = next(r.get("fields", {}).get(COL_MES) for r in todos if r["id"] == rid)
+        resumo_mes[f"'{antigo}' → '{canon}'"] = resumo_mes.get(f"'{antigo}' → '{canon}'", 0) + 1
+        if rid in por_id:
+            por_id[rid]["fields"][COL_MES] = canon
+        else:
+            u = {"id": rid, "fields": {COL_MES: canon}}
+            updates.append(u)
+            por_id[rid] = u
+    for k, v in sorted(resumo_mes.items()):
+        print(f"[MES] {k}: {v} linha(s)")
+
     for a in alertas:
         print(f"[ALERTA] {a}")
 
@@ -265,9 +305,11 @@ def main():
     resumo_md = [
         "## Manutenção de eventos KM Runners",
         f"- Total de eventos: **{len(todos)}**",
-        f"- Datas vencidas a atualizar: **{len(updates)}**" + (" (simulação, nada gravado)" if DRY_RUN else ""),
+        f"- Datas vencidas a atualizar: **{n_datas}**" + (" (simulação, nada gravado)" if DRY_RUN else ""),
     ]
     resumo_md += [f"  - {k}: {v}" for k, v in sorted(resumo.items())]
+    resumo_md.append(f"- Campo mes padronizado: **{len(fixes_mes)}** linha(s)")
+    resumo_md += [f"  - {k}: {v}" for k, v in sorted(resumo_mes.items())]
     resumo_md.append(f"- Datas com ano suspeito (não alteradas): **{len(alertas)}**")
     resumo_md += [f"  - {a}" for a in alertas]
     resumo_md.append(f"- Alertas de qualidade de dados: **{len(qualidade)}**")
@@ -277,7 +319,7 @@ def main():
     escrever_resumo_github(resumo_md)
 
     if not updates:
-        print("Nenhum evento passado encontrado. Tabela em dia ✓")
+        print("Nada a atualizar (datas e meses em dia) ✓")
         return
 
     print(f"Eventos a atualizar: {len(updates)}")

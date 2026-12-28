@@ -100,15 +100,15 @@ NOVOS = [
     {"nome": "Blue Run Night Edition", "km": 5, "data": "Setembro / 2027", "mes": "Setembro", "estado": "SP", "cidade": "São Paulo",
      "organizador": "Blue run", "link": "https://www.circuitobluerun.com.br/sao-paulo-night-edition/unica"},
     {"nome": "Maratona Internacional de Praia Grande", "km": 21, "data": "19/06/2027", "mes": "Junho", "estado": "SP", "cidade": "Praia Grande",
-     "organizador": "SBS Sports", "link": "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande"},
+     "organizador": "SBS Sports", "link": "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"},
     {"nome": "Maratona Internacional de Praia Grande", "km": 5, "data": "19/06/2027", "mes": "Junho", "estado": "SP", "cidade": "Praia Grande",
-     "organizador": "SBS Sports", "link": "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande"},
+     "organizador": "SBS Sports", "link": "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"},
     {"nome": "Maratona Internacional de Praia Grande", "km": 42, "data": "20/06/2027", "mes": "Junho", "estado": "SP", "cidade": "Praia Grande",
-     "organizador": "SBS Sports", "link": "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande"},
+     "organizador": "SBS Sports", "link": "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"},
     {"nome": "Maratona Internacional de Praia Grande", "km": 30, "data": "20/06/2027", "mes": "Junho", "estado": "SP", "cidade": "Praia Grande",
-     "organizador": "SBS Sports", "link": "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande"},
+     "organizador": "SBS Sports", "link": "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"},
     {"nome": "Maratona Internacional de Praia Grande", "km": 10, "data": "20/06/2027", "mes": "Junho", "estado": "SP", "cidade": "Praia Grande",
-     "organizador": "SBS Sports", "link": "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande"},
+     "organizador": "SBS Sports", "link": "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"},
     {"nome": "Maratona Internacional de Caraguatatuba", "km": 21, "data": "04/09/2027", "mes": "Setembro", "estado": "SP", "cidade": "Caraguatatuba",
      "organizador": "SBS Sports", "link": "https://www.ticketsports.com.br/e/MARATONA-INTERNACIONAL-CARAGUATATUBA-89329"},
     {"nome": "Maratona Internacional de Caraguatatuba", "km": 5, "data": "04/09/2027", "mes": "Setembro", "estado": "SP", "cidade": "Caraguatatuba",
@@ -143,6 +143,11 @@ DELETAR = [
 # Correções por prova (para linhas sem id): (nome, km, campo, valor_errado, valor_certo)
 CORRECAO_POR_PROVA = [
     ("Maratona Oficial de Belo Horizonte", 21, "data", "Maio / 2027", "16/05/2027"),  # MOBH meia 21 km
+    ("Maratona Internacional de Praia Grande", 5, "link", "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande", "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"),  # inscrições migraram para a Ticket Sports (SBS, 28/12)
+    ("Maratona Internacional de Praia Grande", 10, "link", "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande", "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"),  # inscrições migraram para a Ticket Sports (SBS, 28/12)
+    ("Maratona Internacional de Praia Grande", 21, "link", "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande", "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"),  # inscrições migraram para a Ticket Sports (SBS, 28/12)
+    ("Maratona Internacional de Praia Grande", 30, "link", "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande", "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"),  # inscrições migraram para a Ticket Sports (SBS, 28/12)
+    ("Maratona Internacional de Praia Grande", 42, "link", "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande", "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"),  # inscrições migraram para a Ticket Sports (SBS, 28/12)
 ]
 
 # Linhas a excluir após conferência manual: (rec, nome esperado, local esperado)

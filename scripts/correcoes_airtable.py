@@ -143,6 +143,12 @@ DELETAR = [
 # Correções por prova (para linhas sem id): (nome, km, campo, valor_errado, valor_certo)
 CORRECAO_POR_PROVA = [
     ("Maratona Oficial de Belo Horizonte", 21, "data", "Maio / 2027", "16/05/2027"),  # MOBH meia 21 km
+    ("Meia Maratona do Trevo", 21, "data", "31/01/2027", "21/02/2027"),  # prova adiada (comunicado oficial 29/12)
+    ("Meia Maratona do Trevo", 21, "mes", "Janeiro", "Fevereiro"),
+    ("Meia Maratona do Trevo", 10, "data", "31/01/2027", "21/02/2027"),  # prova adiada (comunicado oficial 29/12)
+    ("Meia Maratona do Trevo", 10, "mes", "Janeiro", "Fevereiro"),
+    ("Meia Maratona do Trevo", 5, "data", "31/01/2027", "21/02/2027"),  # prova adiada (comunicado oficial 29/12)
+    ("Meia Maratona do Trevo", 5, "mes", "Janeiro", "Fevereiro"),
     ("Maratona Internacional de Praia Grande", 5, "link", "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande", "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"),  # inscrições migraram para a Ticket Sports (SBS, 28/12)
     ("Maratona Internacional de Praia Grande", 10, "link", "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande", "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"),  # inscrições migraram para a Ticket Sports (SBS, 28/12)
     ("Maratona Internacional de Praia Grande", 21, "link", "https://gominhasinscricoes.com.br/evento/3o-maratona-internacional-praia-grande", "https://www.ticketsports.com.br/e/3-MARATONA-INTERNACIONAL-PRAIA-GRANDE-87807"),  # inscrições migraram para a Ticket Sports (SBS, 28/12)
